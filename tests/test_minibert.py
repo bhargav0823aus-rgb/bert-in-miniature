@@ -1,5 +1,3 @@
-import math
-
 import torch
 
 from minibert.finetune import split
@@ -52,20 +50,28 @@ def test_hiding():
     assert abs((x[pick] == BLANK).float().mean() - 0.8) < 0.03 and not pick[:, 0].any() and not pick[:, 90:].any()
 
 
+def made_up(n, rng):
+    """A made-up language in which piece k is always followed by k + 1, so every blank can be solved."""
+    return (torch.randint(0, 27, (n, 1), generator=rng) + torch.arange(10)) % 27 + SPECIAL
+
+
 def test_learns_to_fill_in_blanks():
-    """In this made-up language, piece k is always followed by k + 1, so every blank can be solved."""
+    """Judged by 500 new sentences. The loss of a single training batch jumps around too much for that."""
     model, rng = small(32), torch.Generator().manual_seed(0)
     step = torch.optim.Adam(model.parameters(), 3e-3)
     for _ in range(500):
-        first = torch.randint(0, 27, (64, 1))
-        ids = (first + torch.arange(10)) % 27 + SPECIAL
-        x, answers = hide(ids, 30, rng)
+        x, answers = hide(made_up(64, rng), 30, rng)
         scores = model.fill_in(model(x)[answers != -100])
         loss = torch.nn.functional.cross_entropy(scores, answers[answers != -100])
         step.zero_grad()
         loss.backward()
         step.step()
-    assert loss < 0.5 < math.log(27)
+    x, answers = hide(made_up(500, rng), 30, rng)
+    with torch.no_grad():
+        guess = model.fill_in(model(x)[answers != -100]).argmax(-1)
+    right = (guess == answers[answers != -100]).float().mean()
+    # From 12 different starts, a working model got between 62% and 92%. One that cannot look at its neighbours got 14% at most.
+    assert right > 0.4, f"only {right:.0%} of the blanks are right"
 
 
 def test_web_reviews_get_the_same_style_as_the_labelled_ones():
