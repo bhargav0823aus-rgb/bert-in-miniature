@@ -1,0 +1,58 @@
+{
+  "check": 3250,
+  "test_sentences": 872,
+  "always_say_positive": 0.5092,
+  "results": {
+    "100": {
+      "from nothing": [
+        0.5183,
+        0.5092,
+        0.5539
+      ],
+      "after Wikipedia": [
+        0.5264,
+        0.5837,
+        0.5459
+      ],
+      "after film reviews": [
+        0.5436,
+        0.6491,
+        0.5528
+      ]
+    },
+    "1000": {
+      "from nothing": [
+        0.656,
+        0.6789,
+        0.633
+      ],
+      "after Wikipedia": [
+        0.633,
+        0.6433,
+        0.656
+      ],
+      "after film reviews": [
+        0.6915,
+        0.7099,
+        0.7064
+      ]
+    },
+    "10000": {
+      "from nothing": [
+        0.7649,
+        0.7661,
+        0.7615
+      ],
+      "after Wikipedia": [
+        0.7706,
+        0.7626,
+        0.7706
+      ],
+      "after film reviews": [
+        0.7752,
+        0.7798,
+        0.7856
+      ]
+    }
+  }
+}

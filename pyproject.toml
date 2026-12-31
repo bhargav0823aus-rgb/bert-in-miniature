@@ -1,0 +1,20 @@
+[project]
+name = "bert-in-miniature"
+version = "0.1.0"
+description = "A small BERT from scratch: learn language by filling in blanks, then learn a task"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "pyarrow", "matplotlib", "scikit-learn", "torch>=2.2"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
