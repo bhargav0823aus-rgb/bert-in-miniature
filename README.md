@@ -8,6 +8,24 @@ This project builds a small BERT from scratch and lets it practise on text witho
 
 ![Two steps](images/how-it-works.png)
 
+## Why this model is important
+
+Google published BERT in 2018. Within months it was better than earlier systems on most of the usual language tests, and a year later Google used it to understand search queries.
+
+It changed how people work. Before BERT, a new model was trained for each task, almost from the beginning. Since then, one large model learns language in general, once, and is then adapted to many tasks. That is called **pre-training** and **fine-tuning**. The large language models of today follow the same plan.
+
+BERT and GPT are close relatives with different talents. A GPT *writes*, so it only looks at what came before. BERT *reads*. It is used to sort texts, to find names, and to search by meaning. Many search systems that look for matching passages still use a descendant of BERT, because it is small and fast compared with a chatbot.
+
+### The words used on this page
+
+| Term | Meaning |
+|---|---|
+| Word piece | a common word, or a part of a rarer one. The model knows 6,000 of them |
+| Masked language model | a model that learns by filling in blanks |
+| Pre-training | learning language in general, from text without labels |
+| Fine-tuning | learning one task afterwards, from a few labelled examples |
+| Attention | the step in which every word gathers information from the others |
+
 ## How it works
 
 ### The puzzle
@@ -34,6 +52,19 @@ Think of *bank*. In "he sat in the bank **and waited for his loan**", the words 
 share = scores.masked_fill(~real[:, None, None, :], -1e4).softmax(-1)
 ```
 
+### What happens inside
+
+The model is a stack of four identical blocks. This is one of them:
+
+![One block of the model](images/one-block.png)
+
+- **Attention** lets the words exchange information. For each word, the model asks: which other words matter for me? It turns the answers into shares and mixes what these words have to say.
+- **The feed-forward part** then works on each word alone.
+- **The shortcuts** add the old numbers back in. A block does not replace what is known about a word. It only adds something. That is why many blocks can be stacked without losing the original word.
+- **Layer norm** keeps the numbers in a steady range, so that learning does not get out of control.
+
+The 4.8 million numbers are spread out like this: 3.2 million are in the four blocks, 1.5 million in the table of word pieces, and only 514 in the last layer that decides between *positive* and *negative*.
+
 ### Learning a task afterwards
 
 To judge film reviews, I average the numbers of all words, add one small layer that turns the average into *positive* or *negative*, and train everything a little further. The original BERT reads its summary from the first position, which it had trained with a second puzzle (*do these two sentences belong together?*). I left that puzzle out, so I use the average.
@@ -59,6 +90,15 @@ I trained the same model twice, from the same random start. One read **Wikipedia
 Each model is at home in its own world. The first one fills in 39% of the blanks in new Wikipedia articles, but only 28% in film reviews. For the second one it is the other way round: 26% and 38%. (Always guessing the most common piece gets less than 5%.)
 
 Two answers show how far they still have to go. Neither knows the capital of France. And in "slow, ____ and far too long", the missing word should be a complaint, but the film model's first guess is *funny*. It knows what kind of word belongs there, but not yet whether it is praise.
+
+**How it got there.** Each model saw 8,000 groups of 128 texts. The training text has 2.7 million pieces, so it was read about 48 times, each time with different words hidden. That is how one text can provide so many puzzles.
+
+| Steps | 500 | 1,000 | 2,000 | 4,000 | 8,000 |
+|---|---|---|---|---|---|
+| Wikipedia model, blanks right | 12% | 15% | 27% | 34% | 39% |
+| Film model, blanks right | 12% | 17% | 30% | 35% | 38% |
+
+*Measured on held-back text of its own kind.* For the first 1,000 steps, hardly anything seems to happen. The model learns which words are common. Then it discovers that the neighbours help, and the score doubles.
 
 ## Does it help with a real task?
 
@@ -102,6 +142,18 @@ python -m minibert.finetune            # about 14 minutes
 python -m minibert.baseline            # word counting, a few seconds
 python -m minibert.plots
 ```
+
+## Questions you might ask
+
+**Why hide 15% and not half?** With too many blanks, there is not enough text left to work out the answers. With too few, each text teaches very little. The authors of BERT chose 15%, and most people have kept it.
+
+**What does fine-tuning change?** Everything, but only a little. All 4.8 million numbers may move, with small steps, so that the model does not forget what it has learned. Only the last layer is new and starts from random numbers.
+
+**Could this model write a text?** Not well. It has learned to fill single gaps when it can see both sides. When writing, there is no right side yet. That is a job for a GPT.
+
+**Is it fair to compare it with word counting?** I think it is necessary. Pre-training took 14 minutes, word counting needs seconds, and BERT was ahead only when labels were rare. In a real project, that would be the first thing to know.
+
+**What would come next?** More text of the right kind. The film model read about 7,900 reviews, and the data set has 50,000. If the explanation on this page is right, using all of them should help.
 
 ## Limits
 
