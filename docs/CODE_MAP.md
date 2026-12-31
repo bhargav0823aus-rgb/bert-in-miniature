@@ -38,8 +38,8 @@ The model: a small BERT.
 | [`class MiniBERT`](../src/minibert/model.py#L56) | The whole model, with one output for blanks and one for a task | The same body serves both steps | `main` in pretrain.py, `teach` in finetune.py |
 | [`.__init__()`](../src/minibert/model.py#L57) | Creates the word table, the position table and the blocks | The settings are saved with the model | runs when you create one |
 | [`.forward()`](../src/minibert/model.py#L68) | Reads a text and returns a list of numbers for every position | Everything else is built on this | runs when you call the object, as in `x(...)` |
-| [`.fill_in()`](../src/minibert/model.py#L74) | Scores every word piece for a blank | Used for pre-training | any code that has one |
-| [`.classify()`](../src/minibert/model.py#L78) | Averages the numbers of all words and decides from that | Used for judging the reviews, and only this last small part is new | any code that has one |
+| [`.fill_in()`](../src/minibert/model.py#L74) | Scores every word piece for a blank | Used for pre-training | `blank_loss` in pretrain.py, `solve` in pretrain.py |
+| [`.classify()`](../src/minibert/model.py#L78) | Averages the numbers of all words and decides from that | Used for judging the reviews, and only this last small part is new | `right` in finetune.py, `teach` in finetune.py |
 
 ## tokenizer.py
 
@@ -50,12 +50,12 @@ Splits text into word pieces with byte-pair encoding.
 | [`class BPETokenizer`](../src/minibert/tokenizer.py#L10) | Holds the learned merges and the vocabulary | Works on bytes, so any text can be encoded | `Pieces.load` in text.py |
 | [`.__init__()`](../src/minibert/tokenizer.py#L11) | Builds the vocabulary from a list of merges | The merges are all that needs saving | runs when you create one |
 | [`.__len__()`](../src/minibert/tokenizer.py#L19) | Says how many pieces there are | The model needs to know this | runs for `len(x)` |
-| [`.train()`](../src/minibert/tokenizer.py#L23) | Joins the most common pair again and again | Learns useful pieces from the training text | any code that has one |
+| [`.train()`](../src/minibert/tokenizer.py#L23) | Joins the most common pair again and again | Learns useful pieces from the training text | `Pieces.load` in text.py |
 | [`._encode_piece()`](../src/minibert/tokenizer.py#L52) | Splits one word and remembers the result | Common words are only worked out once | `.encode()` |
-| [`.encode()`](../src/minibert/tokenizer.py#L63) | Turns text into piece numbers | The way into the model | any code that has one |
-| [`.decode()`](../src/minibert/tokenizer.py#L66) | Turns piece numbers back into readable text | The model answers in numbers, and people need words | any code that has one |
-| [`.save()`](../src/minibert/tokenizer.py#L69) | Writes the merges to a file | So that training is only needed once | any code that has one |
-| [`.load()`](../src/minibert/tokenizer.py#L74) | Reads the saved merges and rebuilds the tokenizer | Gives exactly the same splits every time, with no new training | any code that has one |
+| [`.encode()`](../src/minibert/tokenizer.py#L63) | Turns text into piece numbers | The way into the model | `Pieces.number` in text.py |
+| [`.decode()`](../src/minibert/tokenizer.py#L66) | Turns piece numbers back into readable text | The model answers in numbers, and people need words | `Pieces.word` in text.py |
+| [`.save()`](../src/minibert/tokenizer.py#L69) | Writes the merges to a file | So that training is only needed once | `Pieces.load` in text.py |
+| [`.load()`](../src/minibert/tokenizer.py#L74) | Reads the saved merges and rebuilds the tokenizer | Gives exactly the same splits every time, with no new training | `Pieces.load` in text.py |
 | [`_merge()`](../src/minibert/tokenizer.py#L79) | Joins one pair wherever it appears | Used for training and for encoding | `BPETokenizer._encode_piece`, `BPETokenizer.train` |
 
 ## text.py
@@ -64,16 +64,16 @@ Prepares the texts and hides words.
 
 | Name | What it does | Why it is there | Used by |
 |---|---|---|---|
-| [`wiki()`](../src/minibert/text.py#L15) | Reads Wikipedia text in lower case | For pre-training: no labels needed | `Pieces.load`, `main` in pretrain.py |
+| [`wiki()`](../src/minibert/text.py#L15) | Reads Wikipedia text in lower case | For pre-training: no labels needed | `Pieces.load`, `TEXTS` in pretrain.py, `main` in pretrain.py |
 | [`spaced()`](../src/minibert/text.py#L20) | Gives reviews from the web the same style as the labelled ones | "It's" and "it 's" must become the same pieces, or the model would not recognise them | `films` |
-| [`films()`](../src/minibert/text.py#L26) | Reads film reviews that nobody has labelled | The other text to learn from: about the right subject, but with no answers in it | the tests, or you |
+| [`films()`](../src/minibert/text.py#L26) | Reads film reviews that nobody has labelled | The other text to learn from: about the right subject, but with no answers in it | `TEXTS` in pretrain.py |
 | [`reviews()`](../src/minibert/text.py#L33) | Reads the film reviews and their labels | These are the labelled examples for step 2 | `Pieces.load`, `main` in baseline.py, `main` in finetune.py |
 | [`class Pieces`](../src/minibert/text.py#L38) | Word pieces, with extra numbers for filler, front and blank | The model needs these three special marks | `main` in finetune.py, `main` in pretrain.py |
 | [`.__init__()`](../src/minibert/text.py#L41) | Stores a tokenizer and leaves room for the three special numbers | Every ordinary piece number is moved up by three | runs when you create one |
 | [`.__len__()`](../src/minibert/text.py#L44) | Says how many pieces there are | The model needs to know this | runs for `len(x)` |
-| [`.number()`](../src/minibert/text.py#L47) | Turns text into numbers, with [blank] as a blank | Used for training text and for puzzles | any code that has one |
-| [`.word()`](../src/minibert/text.py#L54) | Turns one number back into text | Used to show the guesses | any code that has one |
-| [`.load()`](../src/minibert/text.py#L58) | Loads the tokenizer, or trains it the first time | Training takes a minute, so it is done once | any code that has one |
+| [`.number()`](../src/minibert/text.py#L47) | Turns text into numbers, with [blank] as a blank | Used for training text and for puzzles | `main` in finetune.py, `solve` in pretrain.py, `strips` |
+| [`.word()`](../src/minibert/text.py#L54) | Turns one number back into text | Used to show the guesses | `solve` in pretrain.py |
+| [`.load()`](../src/minibert/text.py#L58) | Loads the tokenizer, or trains it the first time | Training takes a minute, so it is done once | `main` in finetune.py, `main` in pretrain.py |
 | [`pad()`](../src/minibert/text.py#L66) | Adds the front mark and fills texts up to the same length | A table needs rows of equal length | `right` in finetune.py, `solve` in pretrain.py, `teach` in finetune.py |
 | [`hide()`](../src/minibert/text.py#L72) | Chooses 15% of the pieces to guess and hides most of them | This is the puzzle that BERT learns from | `check` in pretrain.py, `main` in pretrain.py |
 | [`strips()`](../src/minibert/text.py#L85) | Cuts a long text into rows of equal length | Every row is full, so no training time is wasted on filler | `examine` in pretrain.py, `main` in pretrain.py |

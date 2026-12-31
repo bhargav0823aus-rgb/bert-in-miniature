@@ -109,7 +109,7 @@ python -m minibert.plots
 
 ## Limits
 
-- **It is small.** It has 4.8 million numbers and has read two million words. BERT has 110 million numbers.
+- **It is small.** It has 4.8 million numbers and has read two million words. The full-size BERT has 110 million numbers. Trained on 64,000 labelled snippets, it gets 92.8% of the same sentences right, as I show in [Fine-Tune With Less](https://github.com/bhargav0823aus-rgb/fine-tune-with-less).
 - **The best round is chosen with 3,250 held-back labels.** Someone who has only 100 labels would not have those. This flatters all three BERT versions, but not the word counting, which has nothing to choose.
 - **The three runs differ in their labelled examples, not in their pre-training.** Each text was used for pre-training only once.
 - **The test sentences were used twice.** An earlier version, which read only Wikipedia, was scored on them too. I checked the changes after that on held-back training sentences.
