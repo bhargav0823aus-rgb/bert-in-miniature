@@ -1,4 +1,4 @@
-# Code map: BERT in Miniature
+# Code map: Mini BERT From Scratch
 
 Every file, class, method and function in this project: what it does, and why it is there.
 

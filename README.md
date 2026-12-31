@@ -1,4 +1,4 @@
-# BERT in Miniature
+# Mini BERT From Scratch
 
 *The ship sank in the Atlantic ____.*
 
@@ -112,7 +112,7 @@ Now each model learns to judge film reviews from labelled examples. A third one 
 | 1,000 | 68.0% | 65.6% | 64.4% | **70.3%** |
 | 10,000 | **79.3%** | 76.4% | 76.8% | 78.0% |
 
-*Average accuracy of three runs on 872 new sentences. Always guessing "positive" gets 50.9%. Word counting is the method from [Good Review, Bad Review](https://github.com/bhargav0823aus-rgb/good-review-bad-review).*
+*Average accuracy of three runs on 872 new sentences. Always guessing "positive" gets 50.9%. Word counting is the method from [Sentiment Analysis Using Logistic Regression](https://github.com/bhargav0823aus-rgb/sentiment-analysis-using-logistic-regression).*
 
 **Practice on the right text helps.** With 1,000 labelled examples, reading film reviews first adds 4.7 points. Its worst run (69%) beats the best run from nothing (68%).
 
@@ -157,7 +157,7 @@ python -m minibert.plots
 
 ## Limits
 
-- **It is small.** It has 4.8 million numbers and has read two million words. The full-size BERT has 110 million numbers. Trained on 64,000 labelled snippets, it gets 92.8% of the same sentences right, as I show in [Fine-Tune With Less](https://github.com/bhargav0823aus-rgb/fine-tune-with-less).
+- **It is small.** It has 4.8 million numbers and has read two million words. The full-size BERT has 110 million numbers. Trained on 64,000 labelled snippets, it gets 92.8% of the same sentences right, as I show in [BERT Fine-Tuning Using LoRA](https://github.com/bhargav0823aus-rgb/bert-fine-tuning-using-lora).
 - **The best round is chosen with 3,250 held-back labels.** Someone who has only 100 labels would not have those. This flatters all three BERT versions, but not the word counting, which has nothing to choose.
 - **The three runs differ in their labelled examples, not in their pre-training.** Each text was used for pre-training only once.
 - **The test sentences were used twice.** An earlier version, which read only Wikipedia, was scored on them too. I checked the changes after that on held-back training sentences.
@@ -168,4 +168,4 @@ python -m minibert.plots
 - Gururangan et al., *Don't Stop Pretraining: Adapt Language Models to Domains and Tasks* (2020), who study the same question with full-size models
 - The 3.3 billion words are from the BERT paper: 800 million from books and 2,500 million from Wikipedia
 - Data: WikiText-2, Merity et al. (2016), CC BY-SA 3.0. SST-2, Socher et al. (2013). Unlabelled IMDB reviews, Maas et al. (2011)
-- The transformer parts are explained step by step in [building-a-transformer-by-hand](https://github.com/bhargav0823aus-rgb/building-a-transformer-by-hand)
+- The transformer parts are explained step by step in [transformer-from-scratch](https://github.com/bhargav0823aus-rgb/transformer-from-scratch)

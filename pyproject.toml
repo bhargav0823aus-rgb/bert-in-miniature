@@ -1,5 +1,5 @@
 [project]
-name = "bert-in-miniature"
+name = "mini-bert-from-scratch"
 version = "0.1.0"
 description = "A small BERT from scratch: learn language by filling in blanks, then learn a task"
 requires-python = ">=3.10"

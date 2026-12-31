@@ -1,6 +1,6 @@
 """A reality check: how far does plain word counting get with the same labelled examples?
 
-This is logistic regression on words and pairs of words. I build it by hand in good-review-bad-review, so here I use scikit-learn.
+This is logistic regression on words and pairs of words. I build it by hand in sentiment-analysis-using-logistic-regression, so here I use scikit-learn.
 """
 import json
 from pathlib import Path

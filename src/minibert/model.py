@@ -1,7 +1,7 @@
 """A small BERT: a stack of blocks in which every word can look at every other word, before and after it.
 
 PyTorch supplies tensors and gradients. Attention, layer norm and the blocks are written out here. I build each of
-these parts step by step in building-a-transformer-by-hand.
+these parts step by step in transformer-from-scratch.
 """
 import math
 
